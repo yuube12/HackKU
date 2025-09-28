@@ -1,3 +1,5 @@
+Live Demo - https://hack-ku.netlify.app/
+
 PROJECT TITLE - HackKu
 
 Description - HackKu is a static Indonesian language website for learning ethical hacking. Contains interactive modules and labs such as creating a lab environment (VM + USB Wi-Fi), wireless OSINT, deauthentication, post-connection attacks (simulation), and introductory material about the darkweb — all presented for educational and ethical purposes.
