@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pengenalan OSINT — Ethical Hacking Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Pengenalan OSINT (Open-Source Intelligence): konsep dasar, tool Sherlock dan Photo Forensics, serta cara penggunaannya." />
+  <style>
+    :root{--bg:#07080a;--panel:#0e1418;--muted:#9aa4ad;--accent:#7c3aed;--accent-2:#06b6d4}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#041017);color:#e6eef6;padding:32px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#071019;font-weight:800}
+    h1{margin:0 0 6px 0;font-size:22px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03);padding:18px;border-radius:12px;margin-bottom:16px}
+    h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}
+    h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+    .emoji{font-size:20px}
+    ul{margin:8px 0 12px 20px;color:var(--muted)}
+    pre{background:#0b1220;color:#dbeafe;padding:12px;border-radius:8px;overflow:auto}
+    code{background:rgba(255,255,255,0.02);padding:2px 6px;border-radius:6px}
+    .note{background:rgba(124,58,237,0.06);padding:10px;border-radius:8px;color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    aside .card{position:sticky;top:24px}
+    a.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071019;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
+    footer{text-align:center;color:var(--muted);margin-top:22px;font-size:13px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}aside .card{position:static}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">👁️‍🗨️</div>
+      <div>
+        <h1>OSINT</h1>
+        <p class="lead">Open-Source Intelligence</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section>
+        <article class="card">
+          <h2><span class="emoji">📘</span> Apa Itu OSINT?</h2>
+          <p><strong>OSINT</strong> adalah singkatan dari <em>Open-Source Intelligence</em>. OSINT melibatkan pencarian informasi dari sumber publik yang tersedia di internet. Tujuannya bisa bermacam-macam, seperti investigasi, keamanan, hingga analisis risiko. Dalam konteks etis, OSINT digunakan hanya untuk tujuan yang sah dan memiliki izin.</p>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🛠️</span> Contoh Tools OSINT</h2>
+          <p>Berikut beberapa tools OSINT populer yang dapat Anda gunakan:</p>
+        </article>
+
+        <article class="card">
+          <h3><span class="emoji">🔍</span> Sherlock</h3>
+          <p><strong>Sherlock</strong> adalah tool untuk mencari username tertentu di internet dan media sosial hanya dengan satu perintah.</p>
+          <h4>Cara Menggunakan Sherlock</h4>
+          <ol>
+            <li>Kunjungi repositori resmi: <a href="https://github.com/sherlock-project/sherlock" target="_blank" rel="noopener">github.com/sherlock-project/sherlock</a></li>
+            <li>Install dengan pipx (lebih praktis):
+              <pre><code>pipx install sherlock-project</code></pre>
+            </li>
+            <li>Gunakan tool:
+              <pre><code>sherlock [username]
+
+sherlock budi123</code></pre>
+            </li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h3><span class="emoji">🖼️</span> Photo Forensics</h3>
+          <p><strong>Photo Forensics</strong> adalah teknik untuk menganalisis metadata tersembunyi di dalam file foto, seperti perangkat yang digunakan, lokasi, dan waktu pengambilan gambar.</p>
+          <h4>Cara Menggunakan Photo Forensics</h4>
+          <ol>
+            <li>Kunjungi repositori cheat sheet: <a href="https://github.com/Jieyab89/OSINT-Cheat-sheet" target="_blank" rel="noopener">github.com/Jieyab89/OSINT-Cheat-sheet</a></li>
+            <li>Clone repositori:
+              <pre><code>git clone https://github.com/Jieyab89/OSINT-Cheat-sheet</code></pre>
+            </li>
+            <li>Masuk ke direktori repositori.</li>
+            <li>Gunakan tool <code>exiftool</code>:
+              <pre><code>exiftool [namafile]
+
+exiftool ../Pictures/Gambar_aib.png</code></pre>
+            </li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">⚖️</span> Best Practices & Etika</h2>
+          <ul>
+            <li>Gunakan OSINT hanya untuk tujuan sah (misalnya riset keamanan, investigasi yang memiliki izin, analisis ancaman).</li>
+            <li>Jangan gunakan OSINT untuk stalking, doxing, atau aktivitas ilegal.</li>
+            <li>Simpan data dengan aman dan hormati privasi individu.</li>
+            <li>Selalu ikuti hukum dan kebijakan yang berlaku.</li>
+          </ul>
+        </article>
+
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3>Ringkasan Cepat</h3>
+          <p class="muted">OSINT = mengumpulkan informasi dari sumber publik. Tools penting: Sherlock untuk username, exiftool untuk metadata foto. Gunakan dengan etis dan sah.</p>
+          <div style="margin-top:12px"><a class="btn" href="../home.html">Kembali ke Landing</a></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      &copy; 2025 Ethical Hacking Academy — Praktik etis dan bertanggung jawab
+    </footer>
+  </div>
+</body>
+</html>

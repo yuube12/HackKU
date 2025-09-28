@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Membangun Lingkungan Lab — Ethical Hacking Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Panduan membuat lingkungan lab yang aman untuk praktik ethical hacking: VM, USB Wi‑Fi adapter, dan konfigurasi dasar." />
+  <style>
+    :root{--bg:#07080a;--panel:#0e1418;--muted:#9aa4ad;--accent:#7c3aed;--accent-2:#06b6d4}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#041017);color:#e6eef6;padding:32px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#071019;font-weight:800}
+    h1{margin:0 0 6px 0;font-size:22px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03);padding:18px;border-radius:12px;margin-bottom:16px}
+    h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}
+    h2 .emoji{font-size:20px}
+    ul{margin:8px 0 12px 20px;color:var(--muted)}
+    pre{background:#0b1220;color:#dbeafe;padding:12px;border-radius:8px;overflow:auto}
+    code{background:rgba(255,255,255,0.02);padding:2px 6px;border-radius:6px}
+    .note{background:rgba(124,58,237,0.06);padding:10px;border-radius:8px;color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    aside .card{position:sticky;top:24px}
+    a.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071019;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
+    footer{text-align:center;color:var(--muted);margin-top:22px;font-size:13px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}aside .card{position:static}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">👁️‍🗨️</div>
+      <div>
+        <h1>Membangun Lingkungan</h1>
+        <p class="lead">Menyiapkan mesin virtual</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section>
+        <article class="card">
+          <h2><span class="emoji">📌</span> Ringkasan & Tujuan</h2>
+          <p>Halaman ini memberi langkah‑langkah praktis untuk membuat lingkungan latihan yang terisolasi dan dapat direproduksi. Fokus pada: <strong>mesin virtual (VM)</strong>, <strong>USB Wi‑Fi adapter</strong> untuk mode monitor/injection, dan aturan keamanan dasar.</p>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🧰</span> Prasyarat</h2>
+          <ul>
+            <li>Komputer host dengan CPU virtualisasi (VT‑x/AMD‑V) dan cukup RAM (minimal 8GB, direkomendasikan 16GB).</li>
+            <li>Ruang disk minimal 40GB untuk VM (lebih besar untuk snapshot dan lab).</li>
+            <li>Virtualization software: VirtualBox atau VMware Workstation/Player.</li>
+            <li>ISO distro pentest (mis. Kali Linux, Parrot) — gunakan rilis resmi.</li>
+            <li>USB Wi‑Fi adapter yang mendukung monitor mode & packet injection (contoh chipset: RTL8812AU, Atheros AR9271, Ralink RT3070).</li>
+            <li>Kabel Ethernet / koneksi internet untuk host (jika butuh update pada VM).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🖥️</span> 1. Menyiapkan Virtual Machine (VM)</h2>
+          <ol>
+            <li><strong>Unduh dan pasang hypervisor</strong> — VirtualBox (gratis) atau VMware Player. Aktifkan ekstensi virtualisasi di BIOS/UEFI jika perlu.</li>
+            <li><strong>Buat VM baru</strong> dengan pengaturan dasar:
+              <ul>
+                <li>OS type: Linux → Debian/Ubuntu (atau sesuai distro pentest).</li>
+                <li>RAM: 4–8GB untuk VM pentest (lebih jika tersedia).</li>
+                <li>Disk: 40GB VDI/VMDK, alokasikan dynamically.</li>
+                <li>Network adapter: set ke <code>NAT</code> untuk akses internet awal; gunakan <code>Bridged</code> atau <code>Host‑Only</code> sesuai kebutuhan lab.</li>
+              </ul>
+            </li>
+            <li><strong>Pasang ISO</strong> dan install OS (contoh: Kali Linux). Ikuti proses instalasi distro resmi dan buat akun lokal yang kuat.</li>
+            <li><strong>Install Guest Additions / VMware Tools</strong> untuk integrasi dasar (opsional untuk pentest, tapi membantu resolusi layar dan shared clipboard).</li>
+            <li><strong>Snapshot</strong> VM setelah instalasi bersih — ini memudahkan rollback sebelum percobaan berisiko.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🌐</span> 2. Network Modes & Rekomendasi</h2>
+          <p>Mode jaringan VM mempengaruhi apa yang bisa Anda lakukan:</p>
+          <ul>
+            <li><strong>NAT</strong>: VM menggunakan alamat IP host untuk akses luar. Aman untuk browsing dan update; terbatas untuk menerima koneksi masuk.</li>
+            <li><strong>Bridged</strong>: VM menjadi satu perangkat di jaringan fisik — berguna jika Anda ingin VM berinteraksi langsung dengan perangkat lain di LAN.</li>
+            <li><strong>Host‑Only</strong>: Isolasi antara host dan VM; bagus untuk lab offline/terkontrol.</li>
+          </ul>
+          <p class="note"><strong>Rekomendasi:</strong> Gunakan <em>Host‑Only</em> atau <em>Bridged</em> hanya bila perlu. Untuk percobaan Wi‑Fi lebih baik gunakan USB Wi‑Fi adapter dan hubungkan adapter langsung ke VM (lihat bagian berikut).</p>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">📡</span> 3. Memilih USB Wi‑Fi Adapter</h2>
+          <p>Pilih adapter yang mendukung <strong>monitor mode</strong> dan <strong>packet injection</strong>. Beberapa chipset umum yang direkomendasikan:</p>
+          <ul>
+            <li>Atheros AR9271 (mudah dipakai, sering direkomendasikan)</li>
+            <li>Realtek RTL8812AU / RTL8814AU (dual‑band, beberapa perlu driver tambahan)</li>
+            <li>Ralink RT3070 / RT5370 (murah, dukungan baik pada banyak distro)</li>
+          </ul>
+          <p class="note">Periksa dukungan driver untuk kernel/distro yang Anda gunakan. Beberapa adapter memerlukan driver pihak ketiga (mis. rtl88xxau) yang harus dikompilasi.</p>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🔌</span> 4. Menghubungkan USB Wi‑Fi Adapter ke VM</h2>
+          <ol>
+            <li>Colokkan adapter ke port USB host.</li>
+            <li>Di VirtualBox: menu <em>Devices &gt; USB</em> pilih adapter untuk ditambatkan ke VM. Pastikan extension pack VirtualBox terpasang untuk dukungan USB 2.0/3.0.</li>
+            <li>Di VMware: dari toolbar, pilih <em>Removable Devices &gt; [nama adapter] &gt; Connect (Disconnect from Host)</em>.</li>
+            <li>Periksa pada VM dengan perintah: <pre>ip link show
+# atau
+lsusb</pre>
+            </li>
+            <li>Jika adapter tidak muncul, pastikan host tidak 'mengklaim' perangkat (lepas perangkat di host), dan hypervisor memiliki izin USB. Coba port/fix kabel.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">⚙️</span> 5. Mengaktifkan Monitor Mode & Tools Penting</h2>
+          <p>Instal tools dasar di VM (contoh Kali):</p>
+          <pre>sudo apt update && sudo apt install -y aircrack-ng iw wireless-tools rfkill</pre>
+
+          <p>Contoh alur cepat (start/stop interface):</p>
+          <pre># Matikan interface
+sudo ip link set wlan0 down
+# Aktifkan monitor mode (menggunakan airmon-ng atau iw)
+sudo airmon-ng start wlan0
+# atau alternatif dengan iw
+sudo iw dev wlan0 set type monitor
+sudo ip link set wlan0 up
+# cek interface
+iwconfig
+# mulai capture
+sudo airodump-ng wlan0mon</pre>
+
+          <p class="note">Nama interface bisa berbeda (wlan0, wlp2s0, wlan1, wlan0mon, dsb). Sesuaikan perintah dengan nama yang muncul pada sistem Anda.</p>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🧩</span> 6. Driver Realtek (contoh)</h2>
+          <p>Jika menggunakan chipset Realtek yang memerlukan driver, langkah umum:</p>
+          <pre>sudo apt install -y dkms build-essential git
+# contoh repositori driver
+git clone https://github.com/aircrack-ng/rtl8812au.git
+cd rtl8812au
+sudo ./dkms-install.sh
+# reboot jika perlu</pre>
+          <p class="muted">Catatan: Gunakan repositori resmi/tepercaya dan cocokkan versi kerne l. Kompilasi kernel module dapat gagal pada kernel sangat baru; baca dokumentasi driver.</p>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">🔒</span> 7. Best Practices & Keamanan</h2>
+          <ul>
+            <li>Selalu <strong>snapshot</strong> VM sebelum percobaan berisiko.</li>
+            <li>Jalankan lab pada jaringan terisolasi; hindari melakukan pengujian pada jaringan publik tanpa izin.</li>
+            <li>Gunakan akun non‑privileged untuk kegiatan yang tidak butuh akses root; eskalasi hanya bila perlu.</li>
+            <li>Catat perubahan konfigurasi (driver, paket) sehingga bisa direproduksi atau dibersihkan.</li>
+            <li>Patuhi hukum dan kebijakan setempat — hanya lakukan pengujian pada perangkat atau jaringan yang Anda miliki atau memiliki izin eksplisit.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">✅</span> 8. Checklist Singkat</h2>
+          <ul>
+            <li>Hypervisor terpasang dan VM snapshot tersedia.</li>
+            <li>VM memiliki tools (aircrack‑ng, iw, rfkill) terinstall.</li>
+            <li>USB Wi‑Fi adapter dikenali di VM dan dapat diatur ke monitor mode.</li>
+            <li>Driver khusus (jika perlu) berhasil dibangun dan dimuat.</li>
+            <li>Lab dijalankan pada jaringan yang diizinkan/terisolasi.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2><span class="emoji">📚</span> 9. Sumber & Referensi Singkat</h2>
+          <ul>
+            <li>Dokumentasi resmi VirtualBox / VMware</li>
+            <li>Dokumentasi distro (Kali Linux docs)</li>
+            <li>Repositori driver (mis. aircrack‑ng rtl88xxau) — baca README</li>
+          </ul>
+        </article>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3>Ringkasan Cepat</h3>
+          <p class="muted">Langkah paling penting: buat VM snapshot, hubungkan adapter via USB passthrough, pastikan driver & tools terpasang, aktifkan monitor mode, dan jalankan lab di lingkungan terkontrol.</p>
+          <div style="margin-top:12px"><a class="btn" href="../home.html">Kembali ke Landing</a></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      &copy; 2025 Ethical Hacking Academy — Praktik etis dan bertanggung jawab
+    </footer>
+  </div>
+</body>
+</html>

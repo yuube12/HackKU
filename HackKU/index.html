@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HackKU</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="Pembelajaran Ethical Hacking.">
+  <style>
+    :root{
+      --bg:#0b0f12;
+      --muted:#98a0a6;
+      --accent:#7c3aed;
+      --accent-2:#06b6d4;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Arial,sans-serif;
+      background:linear-gradient(180deg,var(--bg) 0%, #071019 100%);
+      color:#e6eef6;
+      padding:0;
+    }
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:rgba(0,0,0,0.4)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#071019}
+    nav{display:flex;gap:20px}
+    nav a{color:#e6eef6;text-decoration:none;font-weight:600}
+    .hero{padding:80px 40px;text-align:center;max-width:800px;margin:0 auto}
+    .hero h1{font-size:36px;margin:0 0 16px}
+    .hero p{color:var(--muted);font-size:18px;margin:0 0 28px}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071019;padding:14px 24px;border-radius:10px;border:0;cursor:pointer;font-weight:700;text-decoration:none;display:inline-block}
+    .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;padding:60px 40px;max-width:1100px;margin:0 auto}
+    .card{background:rgba(255,255,255,0.02);padding:24px;border-radius:14px;border:1px solid rgba(255,255,255,0.05)}
+    .card h3{margin:0 0 10px}
+    .card p{margin:0;color:var(--muted)}
+    .cta{text-align:center;padding:80px 40px}
+    footer{text-align:center;color:var(--muted);padding:40px;font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">👁️‍🗨️</div>
+      <div style="font-weight:700">HackKU</div>
+    </div>
+    <nav>
+      <a href="#fitur">Fitur</a>
+      <a href="#kursus">Kursus</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Kuasai Ethical Hacking dengan Pembelajaran Web</h1>
+    <p>Belajar keamanan siber secara etis melalui materi terkini. Cocok untuk pemula maupun profesional.</p>
+    <a href="#kursus" class="btn">Mulai Sekarang</a>
+  </section>
+
+  <section class="features" id="fitur">
+    <div class="card">
+      <h3>Kursus Lengkap</h3>
+      <p>Dari dasar hingga advanced: Web Pentesting, Network, dan DarkWeb.</p>
+    </div>
+    <div class="card">
+      <h3>Mudah Diaplikasikan</h3>
+      <p>Menyajikan kursus dengan langkah-langkah yang lengkap, dari awal hingga akhir.</p>
+    </div>
+    <div class="card">
+      <h3>Belajar Fleksibel</h3>
+      <p>Akses kapan saja, dimana saja. Tidak perlu kemana-mana</p>
+    </div>
+  </section>
+
+  <section class="cta" id="kursus">
+    <h2>Siap Memulai Perjalananmu?</h2>
+    <p>Gabung bersama ribuan pelajar yang telah meningkatkan keterampilannya.</p>
+    <a href="home.html" class="btn">Masuk Sekarang</a>
+  </section>
+
+  <footer id="kontak">
+    &copy; 2025 HackKU — Untuk pembelajaran etis saja
+  </footer>
+</body>
+</html>

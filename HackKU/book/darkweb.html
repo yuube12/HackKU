@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Darkweb, VPN & Tor — Ethical Hacking Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Panduan menggunakan OpenVPN, mengganti DNS, dan menjalankan Tor Browser secara aman (edukatif)." />
+  <style>
+    :root{--bg:#07080a;--muted:#9aa4ad;--accent:#7c3aed;--accent-2:#06b6d4}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#041017);color:#e6eef6;padding:28px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#071019;font-weight:800}
+    h1{margin:0 0 6px 0;font-size:22px}
+    p.lead{color:var(--muted);margin:0 0 14px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03);padding:16px;border-radius:12px;margin-bottom:14px}
+    h2{margin:0 0 10px}
+    pre{background:#0b1220;color:#dbeafe;padding:12px;border-radius:8px;overflow:auto}
+    code{background:rgba(255,255,255,0.02);padding:2px 6px;border-radius:6px}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    aside .card{position:sticky;top:24px}
+    .emoji{font-size:20px;margin-right:6px}
+    .note{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;color:var(--muted)}
+    .btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071019;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700}
+    footer{text-align:center;color:var(--muted);margin-top:20px;font-size:13px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}aside .card{position:static}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">👁️‍🗨️</div>
+      <div>
+        <h1>Darkweb</h1>
+        <p class="lead">Menjalankan Tor Browser</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section>
+
+        <article class="card">
+          <h2>⬇️ Menggunakan VPN dengan <code>openvpn</code></h2>
+          <aside class="note"><strong>🛡️ Apa itu OpenVPN?</strong></aside>
+          <p class="muted">- <code>openvpn</code> adalah aplikasi client untuk menjalankan koneksi VPN. Biasanya sudah tersedia di Kali Linux.</p>
+          <pre><code>openvpn --version</code></pre>
+          <p class="muted">OpenVPN membutuhkan file konfigurasi <code>.ovpn</code> dari penyedia VPN (mis. VPNBook) dan mungkin username/password.</p>
+        </article>
+
+        <article class="card">
+          <h2>🔧 Langkah: Menggunakan VPNBook di Kali Linux</h2>
+          <ol class="muted">
+            <li>Buka <a href="https://www.vpnbook.com" target="_blank">vpnbook.com</a> → tab <strong>Free VPN</strong>.</li>
+            <li>Download file OpenVPN (.zip) (contoh: <code>vpnbook-us1-tcp80.ovpn.zip</code>).</li>
+            <li>Ekstrak ZIP, masuk ke folder hasil ekstrak:</li>
+            <pre><code>cd ~/Downloads/vpnbook-*/</code></pre>
+            <li>Jalankan OpenVPN:</li>
+            <pre><code>sudo openvpn vpnbook-us1-tcp80.ovpn</code></pre>
+            <li>Masukkan username: <code>vpnbook</code> dan password yang tersedia di halaman VPNBook.</li>
+            <li>Jika berhasil: akan muncul <code>Initialization Sequence Completed</code>.</li>
+            <li>Jika gagal: server mungkin penuh — hentikan dengan <code>sudo pkill openvpn</code> dan coba file/server lain.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h2>❌ Cara Berhenti</h2>
+          <p class="muted">Tekan <strong>Ctrl + C</strong> pada terminal OpenVPN. Jika tidak responsif, jalankan:</p>
+          <pre><code>sudo pkill openvpn</code></pre>
+        </article>
+
+        <article class="card">
+          <h2>💱 Mengganti DNS (Kali Linux)</h2>
+          <p class="muted">File DNS: <code>/etc/resolv.conf</code> (sering dilindungi dengan atribut immutable).</p>
+          <ol class="muted">
+            <li>Cek status proteksi:
+              <pre><code>sudo lsattr /etc/resolv.conf</code></pre>
+            </li>
+            <li>Jika ada huruf <code>i</code>, hapus proteksi:
+              <pre><code>sudo chattr -i /etc/resolv.conf</code></pre>
+            </li>
+            <li>Edit file:
+              <pre><code>sudo nano /etc/resolv.conf</code></pre>
+            </li>
+            <li>Tambahkan nameserver yang diinginkan:
+              <pre><code>nameserver 8.8.8.8
+nameserver 1.1.1.1</code></pre>
+            </li>
+            <li>Simpan (Ctrl+O, Enter) dan keluar (Ctrl+X).</li>
+          </ol>
+          <p class="muted">Catatan: perubahan bersifat sementara pada banyak sistem — akan kembali setelah reboot atau saat network manager memperbarui.</p>
+        </article>
+
+        <article class="card">
+          <h2>🧅 Onion / Tor Browser (Ringkasan)</h2>
+          <aside class="note">🧅 <strong>Kenapa pakai VPN sebelum Tor?</strong> VPN dapat membantu menyamarkan koneksi Tor dari ISP; namun Tor sudah menyediakan lapisan anonimitas sendiri.</aside>
+
+          <h3 class="muted">Instal & Jalankan Tor Browser</h3>
+          <ol class="muted">
+            <li>Aktifkan VPN bila perlu.</li>
+            <li>Buka <a href="https://www.torproject.org" target="_blank">torproject.org</a>, unduh Tor Browser untuk Linux.</li>
+            <li>Ekstrak file <code>.tar.xz</code> dan masuk ke folder hasil ekstraksi.</li>
+            <li>Jalankan melalui terminal:
+              <pre><code>./start-tor-browser.desktop</code></pre>
+            </li>
+            <li>Pilih <strong>Configure</strong> jika perlu bridge (obfs4) atau jika ISP memblokir Tor; lalu <strong>Connect</strong>.</li>
+          </ol>
+          <p class="muted">Jangan jalankan sebagai <code>root</code>; Tor Browser akan menolak atau memberikan peringatan. Gunakan user biasa.</p>
+        </article>
+
+        <article class="card">
+          <h2>🔁 Menjalankan Kembali</h2>
+          <p class="muted">Untuk membuka Tor di lain waktu, jalankan lagi <code>./start-tor-browser.desktop</code> dari folder Tor Browser.</p>
+        </article>
+
+        <article class="card">
+          <h2>🧅 Mencari Situs .onion — HATI‑HATI</h2>
+          <p class="muted">Jika Anda mencari situs .onion, gunakan mesin pencari dan direktori yang terpercaya (mis. Hidden Wiki). <strong>JANGAN</strong> melakukan transaksi ilegal atau mengakses konten berbahaya.</p>
+          <p class="muted">Larangan singkat: jangan membeli jasa ilegal, senjata, narkoba, identitas curian, atau terlibat dalam aktivitas kriminal lainnya. Mengunjungi atau bertransaksi pada situs seperti itu dapat melanggar hukum.</p>
+        </article>
+
+        <article class="card">
+          <h2>⚠️ Peringatan Etika & Legal</h2>
+          <p class="muted">Semua langkah di halaman ini untuk tujuan edukasi dan privasi yang sah. Jangan menggunakan teknik ini untuk menghindari hukum atau melakukan tindakan kriminal. Pelanggaran hukum dapat berakibat pidana.</p>
+        </article>
+
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3>Ringkasan Cepat</h3>
+          <p class="muted">OpenVPN membutuhkan file .ovpn + kredensial. VPNBook menyediakan .ovpn gratis. Setelah koneksi, periksa DNS jika ada masalah. Tor Browser berfungsi terbaik saat tidak dijalankan sebagai root dan bila dipadukan dengan bridge bila diperlukan.</p>
+          <div style="margin-top:12px"><a class="btn" href="../home.html">Kembali ke Materi</a></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      &copy; 2025 Ethical Hacking Academy — Edukasi & Privasi
+    </footer>
+  </div>
+</body>
+</html>

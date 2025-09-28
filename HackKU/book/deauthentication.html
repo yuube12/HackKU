@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wireless Recon (OSINT) & Deauth Attack — Ethical Hacking Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Panduan pengumpulan informasi wireless (OSINT) dan panduan deauthentication attack untuk tujuan pembelajaran etis." />
+  <style>
+    :root{--bg:#07080a;--muted:#9aa4ad;--accent:#7c3aed;--accent-2:#06b6d4}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#041017);color:#e6eef6;padding:28px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#071019;font-weight:800}
+    h1{margin:0 0 6px 0;font-size:22px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03);padding:18px;border-radius:12px;margin-bottom:16px}
+    h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}
+    h3{margin:8px 0;color:#e6eef6}
+    .emoji{font-size:18px}
+    ul{margin:8px 0 12px 20px;color:var(--muted)}
+    pre{background:#0b1220;color:#dbeafe;padding:12px;border-radius:8px;overflow:auto}
+    code{background:rgba(255,255,255,0.02);padding:2px 6px;border-radius:6px}
+    .note{background:rgba(124,58,237,0.06);padding:10px;border-radius:8px;color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    aside .card{position:sticky;top:24px}
+    a.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071019;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
+    table{width:100%;border-collapse:collapse;margin:8px 0 12px}
+    th,td{padding:8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+    th{color:#e6eef6}
+    footer{text-align:center;color:var(--muted);margin-top:22px;font-size:13px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}aside .card{position:static}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">👁️‍🗨️</div>
+      <div>
+        <h1>Wireless Recon & Deauth Attack</h1>
+        <p class="lead">Deauthentication</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section>
+        <article class="card" id="osint">
+          <h2><span class="emoji">🔎</span> Mengumpulkan Informasi Wireless (OSINT)</h2>
+
+          <h3>Syarat Awal</h3>
+          <ul>
+            <li>Interface sudah <strong>masuk monitor mode</strong> (contoh: <code>wlan0mon</code>).</li>
+            <li>USB Wi‑Fi adapter mendukung <strong>monitor mode</strong> dan (opsional) packet injection.</li>
+            <li>Jalankan perintah di terminal; gunakan terminal terpisah saat perlu.</li>
+          </ul>
+
+          <h3>Langkah-Langkah Awal</h3>
+          <ol>
+            <li>Jalankan scan:
+              <pre>airodump-ng wlan0mon</pre>
+              <div class="note">Ganti dengan <code>wlan1mon</code> jika interface kamu berbeda.</div>
+            </li>
+            <li>Perhatikan daftar jaringan yang muncul: <em>ESSID, BSSID, CH, PWR, Beacons, #Data, ENC, CIPHER, AUTH</em>.</li>
+            <li>Temukan ESSID target, lalu tekan <code>Ctrl + C</code> untuk menghentikan scanning jika perlu.</li>
+          </ol>
+
+          <h3>Penjelasan Kolom Output <code>airodump-ng</code></h3>
+          <table>
+            <tr><th>Kolom</th><th>Arti</th></tr>
+            <tr><td>BSSID</td><td>Alamat MAC Access Point (contoh: <code>58:6D:8F:A9:01:EF</code>).</td></tr>
+            <tr><td>PWR</td><td>Kekuatan sinyal yang diterima oleh adapter.</td></tr>
+            <tr><td>Beacons</td><td>Jumlah paket beacon yang dikirim AP.</td></tr>
+            <tr><td># Data</td><td>Jumlah paket data dari/ke klien — penting untuk handshake capture.</td></tr>
+            <tr><td>#/s</td><td>Rata‑rata paket per detik.</td></tr>
+            <tr><td>CH</td><td>Channel tempat AP beroperasi.</td></tr>
+            <tr><td>MB</td><td>Kecepatan maksimum AP (Mbps).</td></tr>
+            <tr><td>ENC / CIPHER / AUTH</td><td>Tipe enkripsi dan autentikasi (mis. <code>WPA2 / CCMP / PSK</code>).</td></tr>
+            <tr><td>ESSID</td><td>Nama jaringan (SSID). Jika tersembunyi tampil sebagai &lt;hidden&gt;.</td></tr>
+          </table>
+
+          <h3>Contoh Alur Pemfilteran Target</h3>
+          <p>Setelah mendapatkan BSSID, CH, dan ESSID target, jalankan:</p>
+          <pre>airodump-ng --bssid 58:6D:8F:A9:01:EF --channel 6 --write airodumptest wlan0mon</pre>
+          <p>Penjelasan:</p>
+          <ul>
+            <li><code>--bssid</code>: fokuskan hanya ke jaringan target.</li>
+            <li><code>--channel</code>: kunci adapter ke channel target untuk efisiensi.</li>
+            <li><code>--write</code>: menyimpan hasil capture (mis. <code>airodumptest.cap</code>).</li>
+          </ul>
+
+          <h3>Mengenal Bagian Station (Client)</h3>
+          <p>Di bagian bawah tampilan <code>airodump-ng</code> akan muncul daftar perangkat (Station) yang terhubung ke BSSID target. Kolom penting:</p>
+          <table>
+            <tr><th>Kolom</th><th>Arti</th></tr>
+            <tr><td>Station</td><td>MAC address klien (mis. <code>DC:A9:04:87:9A:59</code>).</td></tr>
+            <tr><td>Frames</td><td>Jumlah frame yang dikirim/diterima oleh klien.</td></tr>
+            <tr><td>PWR</td><td>Sinyal klien.</td></tr>
+            <tr><td>Probe</td><td>Nama SSID yang dicari klien (jika ada).</td></tr>
+          </table>
+
+          <h3>Mengecek File Hasil</h3>
+          <p>Setelah berhenti, periksa file di direktori kerja:</p>
+          <pre>ls
+# contoh file yang dihasilkan:
+# airodumptest.cap    -> packet capture (PCAP)
+# airodumptest.csv    -> data tabel
+# airodumptest.kismet.csv
+# airodumptest.log.csv</pre>
+          <p>File <code>.cap</code> dapat dibuka di Wireshark untuk analisa lebih lanjut.</p>
+
+          <h3>Tips Strategis</h3>
+          <ul>
+            <li>Target ideal untuk handshake: <code>ENC=WPA2</code>, <code>CIPHER=CCMP</code>, <code>AUTH=PSK</code>, dan <code>#Data</code> &amp; <code>#/s</code> tinggi.</li>
+            <li>Hindari target dengan <code>#Data=0</code> atau tidak ada klien aktif.</li>
+            <li>Peralatan dan driver berkualitas meningkatkan jangkauan dan stabilitas capture.</li>
+          </ul>
+
+          <h3>Analisa dengan Wireshark (singkat)</h3>
+          <ol>
+            <li>Buka Wireshark.</li>
+            <li>File → Open → pilih <code>airodumptest.cap</code>.</li>
+            <li>Gunakan filter untuk menampilkan handshakes atau jenis frame tertentu.</li>
+          </ol>
+
+          <div class="note">Catatan hukum dan etika: lakukan semua pengujian hanya pada perangkat atau jaringan yang Anda miliki atau mendapatkan izin tertulis untuk mengetes. Pengujian tanpa izin adalah ilegal.</div>
+        </article>
+
+        <article class="card" id="deauth">
+          <h2><span class="emoji">⚡</span> Deauthentication Attack</h2>
+
+          <h3>Pendahuluan & Catatan</h3>
+          <p class="muted">Deauthentication attack dapat memutus klien dari AP untuk memaksa reconnect — berguna untuk menangkap 4‑way handshake pada WPA/WPA2. Gunakan hanya pada lingkungan yang Anda miliki atau untuk tujuan pembelajaran di lab terkontrol.</p>
+
+          <h3>Syarat</h3>
+          <ul>
+            <li>Interface dalam <strong>monitor mode</strong> (mis. <code>wlan0mon</code>).</li>
+            <li>Sudah mengetahui <code>BSSID</code> AP dan (opsional) <code>Station</code> (MAC klien).</li>
+            <li>Jalankan <code>airodump-ng</code> di terminal terpisah untuk melihat efek serangan.</li>
+          </ul>
+
+          <h3>Menyerang Seluruh Jaringan (Broadcast)</h3>
+          <pre>aireplay-ng --deauth 10000 -a 58:6D:8F:A9:01:EF wlan0mon</pre>
+          <p>Penjelasan singkat:</p>
+          <ul>
+            <li><code>--deauth 10000</code>: jumlah paket deauthentication yang dikirim (contoh: 10.000).</li>
+            <li><code>-a</code>: BSSID target (AP).</li>
+            <li>Interface monitor: <code>wlan0mon</code>.</li>
+          </ul>
+          <div class="note">Risiko: pengiriman massal dapat membuat router crash atau reboot. Beberapa perangkat/standar dapat menahan serangan ini.</div>
+
+          <h3>Menyerang Client Tertentu (lebih efektif)</h3>
+          <pre>aireplay-ng --deauth 10000 -a 58:6D:8F:A9:01:EF -c DC:A9:04:87:9A:59 wlan0mon</pre>
+          <p>Penjelasan:</p>
+          <ul>
+            <li><code>-c</code> menentukan MAC address klien (Station) untuk serangan terfokus.</li>
+            <li>Lebih efektif untuk memaksa reconnect pada klien tertentu dan menangkap handshake.</li>
+          </ul>
+
+          <h3>Mengecek Efek Serangan</h3>
+          <ul>
+            <li>Jalankan <code>airodump-ng</code> bersamaan; perhatikan kolom <code>#Data</code> dan <code>Frames</code>.</li>
+            <li>Perangkat korban biasanya akan terputus lalu melakukan reconnect (jika berhasil).</li>
+          </ul>
+
+          <h3>Berhenti</h3>
+          <p>Tekan <code>Ctrl + C</code> di terminal yang menjalankan <code>aireplay-ng</code> untuk menghentikan serangan. Perangkat biasanya bisa reconnect setelah serangan dihentikan.</p>
+
+          <h3>Catatan Tambahan & Pembatasan</h3>
+          <ul>
+            <li>Jika jaringan mengaktifkan Management Frame Protection (PMF), deauth mungkin tidak efektif.</li>
+            <li>Beberapa perangkat klien atau router memiliki mitigasi terhadap deauth floods.</li>
+            <li>Jangan menggunakan metode ini di jaringan publik tanpa izin — tindakan ini seringkali dianggap serangan Denial‑of‑Service.</li>
+          </ul>
+
+          <div class="note">Etika dan hukum: Serangan deauthentication termasuk tindakan yang dapat merusak layanan. Pastikan Anda memiliki izin eksplisit sebelum melakukan pengujian.</div>
+        </article>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3>Ringkasan Cepat</h3>
+          <p class="muted">Workflow singkat: aktifkan monitor mode → jalankan airodump-ng untuk reconnaissance → pilih target (BSSID/CH) → rekam .cap → jika diperlukan gunakan deauth terfokus pada Station untuk menangkap handshake → analisa .cap di Wireshark.</p>
+          <div style="margin-top:12px"><a class="btn" href="../home.html">Kembali ke Materi Lab</a></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      &copy; 2025 Ethical Hacking Academy — Hanya untuk tujuan pembelajaran etis
+    </footer>
+  </div>
+</body>
+</html>
